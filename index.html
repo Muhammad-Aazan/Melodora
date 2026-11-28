@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melodora | Stream • Discover • Enjoy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-violet">
+  <div class="app" id="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark">
+          <!-- Melodora logo: play triangle + music note + orbital ring -->
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+            <defs>
+              <linearGradient id="tri" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#2d1b8e"/>
+              </linearGradient>
+              <linearGradient id="orb" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c084fc" stop-opacity="0.3"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#c084fc" stop-opacity="0.3"/>
+              </linearGradient>
+            </defs>
+            <!-- Rounded play triangle -->
+            <path d="M8 7 C8 5.3 9.9 4.3 11.3 5.2 L41 22.5 C42.3 23.4 42.3 25.4 41 26.3 L11.3 43.6 C9.9 44.5 8 43.5 8 41.8 Z" fill="url(#tri)" rx="4"/>
+            <!-- Orbital ring -->
+            <ellipse cx="24" cy="25" rx="21" ry="9" stroke="url(#orb)" stroke-width="2.2" transform="rotate(-18 24 25)"/>
+            <!-- Music note (white) -->
+            <g fill="white" opacity="0.92">
+              <ellipse cx="18" cy="32" rx="4" ry="2.8" transform="rotate(-15 18 32)"/>
+              <rect x="21.5" y="18" width="2" height="14" rx="1"/>
+              <rect x="21.5" y="18" width="8" height="2.5" rx="1"/>
+              <ellipse cx="29.5" cy="29.5" rx="3.5" ry="2.4" transform="rotate(-15 29.5 29.5)"/>
+              <rect x="31.5" y="17" width="2" height="12.5" rx="1"/>
+            </g>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name"><span class="brand-prefix">Melod</span><span class="brand-suffix">ora</span></span>
+          <span class="brand-tagline">Stream • Discover • Enjoy</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="active" data-view="home"><i data-lucide="home"></i><span>Home</span></button>
+        <button data-view="search"><i data-lucide="search"></i><span>Search &amp; Explore</span></button>
+        <button data-view="liked"><i data-lucide="heart"></i><span>Liked Songs</span></button>
+        <button data-view="recent"><i data-lucide="history"></i><span>History</span></button>
+      </nav>
+      <div class="side-head">
+        <span>Playlists</span>
+        <div class="side-actions">
+          <button class="icon-btn sm" id="importPlaylistBtn" title="Import playlist JSON"><i data-lucide="download"></i></button>
+          <button class="icon-btn sm" id="newPlaylist" title="Create playlist"><i data-lucide="plus"></i></button>
+        </div>
+      </div>
+      <ul class="pl-list" id="plList"></ul>
+      <div class="sidebar-footer">
+        <button class="sidebar-footer-btn" id="sidebarShortcutsBtn"><i data-lucide="keyboard"></i>Shortcuts</button>
+        <button class="sidebar-footer-btn" id="sidebarSettingsBtn"><i data-lucide="settings"></i>Settings</button>
+        <div class="catalog-status" id="catalogStatus" title="Player API &amp; Fallback Status">
+          <span class="status-dot online" id="statusDot"></span>
+          <span class="status-text" id="statusText">Melodora Ready</span>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- Main Content Area -->
+    <main class="main" id="main">
+      <div class="banner" id="banner" hidden></div>
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" title="Menu"><i data-lucide="menu"></i></button>
+        <form class="search" id="searchForm" role="search">
+          <i data-lucide="search" class="search-icon"></i>
+          <input id="searchInput" type="search" placeholder="Search songs, artists, genres or paste YouTube link…" autocomplete="off" />
+          <button type="button" class="search-clear" id="searchClear" title="Clear search" hidden><i data-lucide="x"></i></button>
+        </form>
+        <div class="topbar-right">
+          <button class="icon-btn" id="themeBtn" title="Switch Theme"><i data-lucide="palette"></i></button>
+          <button class="icon-btn" id="shortcutsBtn" title="Keyboard Shortcuts (?)"><i data-lucide="help-circle"></i></button>
+          <button class="icon-btn" id="settingsBtn" title="Settings"><i data-lucide="settings"></i></button>
+        </div>
+      </header>
+      <section class="content" id="content"></section>
+    </main>
+
+    <!-- Now Playing / Stage / Queue & Lyrics Aside -->
+    <aside class="now" id="now">
+      <div class="now-tabs">
+        <button class="now-tab active" data-tab="queue"><i data-lucide="list-music"></i>Up Next</button>
+        <button class="now-tab" data-tab="lyrics"><i data-lucide="mic-2"></i>Lyrics</button>
+        <button class="now-tab" data-tab="visualizer"><i data-lucide="activity"></i>Visualizer</button>
+      </div>
+
+      <!-- Stage / Video Player -->
+      <div class="stage" id="stageContainer">
+        <div id="ytPlayer"></div>
+        <canvas id="stageVisualizer" class="stage-canvas" hidden></canvas>
+        <div class="stage-empty" id="stageEmpty">
+          <i data-lucide="tv"></i>
+          <span>Play a song to watch video or visualizer</span>
+        </div>
+        <div class="stage-controls">
+          <button class="stage-badge" id="videoToggleBtn" title="Toggle Video / Audio-visualizer mode">
+            <i data-lucide="video" id="videoToggleIcon"></i><span id="videoToggleText">Video</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Queue Tab Panel -->
+      <div class="tab-content" id="queueTabContent">
+        <div class="now-head">
+          <div>
+            <h3>Queue</h3>
+            <span class="queue-count muted small" id="queueCount">0 songs</span>
+          </div>
+          <div class="now-actions">
+            <button class="icon-btn sm" id="shuffleQueueBtn" title="Shuffle Remaining Queue"><i data-lucide="shuffle"></i></button>
+            <button class="icon-btn sm" id="saveQueuePlBtn" title="Save Queue as Playlist"><i data-lucide="bookmark-plus"></i></button>
+            <button class="icon-btn sm" id="clearQueueBtn" title="Clear Queue"><i data-lucide="trash-2"></i></button>
+          </div>
+        </div>
+        <ol class="up-list" id="upList"></ol>
+      </div>
+
+      <!-- Lyrics Tab Panel -->
+      <div class="tab-content" id="lyricsTabContent" hidden>
+        <div class="now-head">
+          <div>
+            <h3>Lyrics</h3>
+            <span class="muted small" id="lyricsTrackTitle">No song playing</span>
+          </div>
+          <div class="now-actions">
+            <button class="icon-btn sm" id="copyLyricsBtn" title="Copy Lyrics to Clipboard"><i data-lucide="copy"></i></button>
+            <button class="icon-btn sm active" id="autoScrollToggle" title="Auto-scroll enabled"><i data-lucide="chevrons-down"></i></button>
+          </div>
+        </div>
+        <div class="lyrics-view" id="lyricsView">
+          <p class="muted">Play a song to follow along with synchronized lyrics.</p>
+        </div>
+      </div>
+
+      <!-- Visualizer Tab Panel -->
+      <div class="tab-content" id="visualizerTabContent" hidden>
+        <div class="now-head">
+          <div>
+            <h3>Audio Visualizer</h3>
+            <span class="muted small">Real-time dynamic visual response</span>
+          </div>
+          <div class="viz-modes">
+            <button class="chip sm active" data-viz="bars">Bars</button>
+            <button class="chip sm" data-viz="wave">Wave</button>
+            <button class="chip sm" data-viz="pulse">Pulse</button>
+          </div>
+        </div>
+        <div class="visualizer-container">
+          <canvas id="panelVisualizer" width="340" height="240"></canvas>
+          <div class="viz-footer muted small">
+            <span>Dynamic audio spectrum</span>
+            <span id="vizModeLabel">Mode: Bars</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Player Bar -->
+    <footer class="player" id="playerFooter">
+      <div class="np">
+        <div class="np-thumb" id="npThumb">
+          <div class="np-eq-anim" id="npEqAnim">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="np-meta">
+          <div class="np-title" id="npTitle">Nothing playing</div>
+          <div class="np-sub" id="npChannel">Search a song to start</div>
+        </div>
+        <button class="icon-btn sm" id="npLike" title="Like song"><i data-lucide="heart"></i></button>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button class="speed-badge" id="speedBtn" title="Playback speed">1x</button>
+          <button class="icon-btn" id="shuffleBtn" title="Shuffle (S)"><i data-lucide="shuffle"></i></button>
+          <button class="icon-btn" id="prevBtn" title="Previous (J / Left Arrow)"><i data-lucide="skip-back"></i></button>
+          <button class="play-btn" id="playBtn" title="Play/Pause (Space)"><i data-lucide="play"></i></button>
+          <button class="icon-btn" id="nextBtn" title="Next (L / Right Arrow)"><i data-lucide="skip-forward"></i></button>
+          <button class="icon-btn" id="repeatBtn" title="Repeat (R)"><i data-lucide="repeat"></i></button>
+          <button class="icon-btn sm sleep-btn" id="sleepBtn" title="Sleep timer">
+            <i data-lucide="clock"></i>
+            <span class="sleep-badge" id="sleepBadge" hidden>30m</span>
+          </button>
+        </div>
+        <div class="progress">
+          <span id="curTime">0:00</span>
+          <div class="range-wrap">
+            <input id="seek" class="range" type="range" min="0" max="100" value="0" aria-label="Seek track" />
+            <div class="seek-tooltip" id="seekTooltip" hidden>0:00</div>
+          </div>
+          <span id="durTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="extras">
+        <button class="icon-btn" id="lyricsQuickBtn" title="Toggle Lyrics"><i data-lucide="mic-2"></i></button>
+        <button class="icon-btn" id="cinemaBtn" title="Fullscreen Cinema Mode (F)"><i data-lucide="maximize-2"></i></button>
+        <button class="icon-btn" id="panelBtn" title="Toggle Queue / Video Panel (Q)"><i data-lucide="list-music"></i></button>
+        <button class="icon-btn sm" id="muteBtn" title="Mute/Unmute (M)"><i data-lucide="volume-2" id="volIcon"></i></button>
+        <div class="vol-wrap">
+          <input id="volume" class="range vol" type="range" min="0" max="100" value="70" aria-label="Volume slider" />
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen Cinema Immersion Overlay -->
+  <div class="cinema-overlay" id="cinemaOverlay" hidden>
+    <div class="cinema-backdrop" id="cinemaBackdrop"></div>
+    <canvas class="cinema-visualizer" id="cinemaVisualizer"></canvas>
+    
+    <div class="cinema-topbar">
+      <div class="cinema-brand">
+        <span class="brand-mark sm">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="14" height="14">
+            <defs>
+              <linearGradient id="tri2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#2d1b8e"/>
+              </linearGradient>
+            </defs>
+            <path d="M8 7 C8 5.3 9.9 4.3 11.3 5.2 L41 22.5 C42.3 23.4 42.3 25.4 41 26.3 L11.3 43.6 C9.9 44.5 8 43.5 8 41.8 Z" fill="url(#tri2)"/>
+            <g fill="white" opacity="0.9">
+              <ellipse cx="18" cy="32" rx="4" ry="2.8" transform="rotate(-15 18 32)"/>
+              <rect x="21.5" y="18" width="2" height="14" rx="1"/>
+              <rect x="21.5" y="18" width="8" height="2.5" rx="1"/>
+              <ellipse cx="29.5" cy="29.5" rx="3.5" ry="2.4" transform="rotate(-15 29.5 29.5)"/>
+              <rect x="31.5" y="17" width="2" height="12.5" rx="1"/>
+            </g>
+          </svg>
+        </span>
+        <span>Melodora Cinema</span>
+      </div>
+      <div class="cinema-top-actions">
+        <button class="icon-btn" id="cinemaThemeBtn" title="Change Theme"><i data-lucide="palette"></i></button>
+        <button class="icon-btn" id="cinemaClose" title="Exit Cinema (Esc or F)"><i data-lucide="minimize-2"></i></button>
+      </div>
+    </div>
+
+    <div class="cinema-main">
+      <div class="cinema-track-box">
+        <div class="cinema-art-wrapper">
+          <div class="cinema-art" id="cinemaArt"></div>
+          <div class="cinema-glow" id="cinemaGlow"></div>
+        </div>
+        <div class="cinema-info">
+          <h2 class="cinema-title" id="cinemaTitle">Nothing playing</h2>
+          <p class="cinema-artist" id="cinemaArtist">Select a song to start</p>
+        </div>
+      </div>
+
+      <div class="cinema-lyrics-box">
+        <div class="cinema-lyrics-head">
+          <span>Synced Lyrics</span>
+          <button class="icon-btn sm" id="cinemaLyricsCopy" title="Copy Lyrics"><i data-lucide="copy"></i></button>
+        </div>
+        <div class="cinema-lyrics-scroller" id="cinemaLyricsScroller">
+          <p class="cinema-empty-lyrics">Start playing a song to view lyrics</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cinema-footer">
+      <div class="cinema-progress-row">
+        <span id="cinemaCurTime">0:00</span>
+        <input id="cinemaSeek" class="range" type="range" min="0" max="100" value="0" aria-label="Seek track" />
+        <span id="cinemaDurTime">0:00</span>
+      </div>
+      <div class="cinema-controls-row">
+        <button class="icon-btn" id="cinemaShuffle" title="Shuffle"><i data-lucide="shuffle"></i></button>
+        <button class="icon-btn" id="cinemaPrev" title="Previous"><i data-lucide="skip-back"></i></button>
+        <button class="play-btn lg" id="cinemaPlay" title="Play/Pause"><i data-lucide="play"></i></button>
+        <button class="icon-btn" id="cinemaNext" title="Next"><i data-lucide="skip-forward"></i></button>
+        <button class="icon-btn" id="cinemaRepeat" title="Repeat"><i data-lucide="repeat"></i></button>
+        <button class="icon-btn sm" id="cinemaLike" title="Like"><i data-lucide="heart"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Glass Modal Dialog -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Dialog Title</h3>
+        <button class="icon-btn sm" id="modalClose" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for Playlist Import -->
+  <input type="file" id="playlistFileInput" accept=".json,application/json" hidden />
+
+  <!-- Action Context Menu -->
+  <div class="menu" id="menu" hidden></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
